@@ -1,0 +1,31 @@
+services:
+  web:
+    image: nginx:latest
+    privileged: true
+    network_mode: host
+    pid: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    security_opt:
+      - seccomp:unconfined
+    devices:
+      - /dev/sda:/dev/sda
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /etc:/host-etc:ro
+      - static:/usr/share/nginx/html
+    environment:
+      DB_PASSWORD: supersecret
+      MODE: production
+      API_TOKEN: tok_123456
+    ports:
+      - "80:80"
+  worker:
+    image: registry.example.com/jobs/worker:2.1.0
+    command: ["python", "-m", "worker"]
+    environment:
+      - QUEUE=default
+      - SECRET_KEY=plain-value
+volumes:
+  static:
